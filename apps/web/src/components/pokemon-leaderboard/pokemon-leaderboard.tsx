@@ -10,7 +10,7 @@ import { orpc } from "@/utils/orpc";
 import { getPokemonLeaderboardState } from "./pokemon-leaderboard-state";
 
 const cardClassName =
-	"group flex h-full min-h-44 flex-col rounded-[1.5rem] border-[3px] border-black bg-card p-4 shadow-[0_6px_0_0_rgb(0_0_0)] transition-transform hover:-translate-y-1 focus-visible:-translate-y-1 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-primary active:translate-y-0 motion-reduce:transition-none";
+	"group flex h-full min-h-56 flex-col rounded-[1.5rem] border-[3px] border-black bg-card p-4 shadow-[0_6px_0_0_rgb(0_0_0)] transition-transform hover:-translate-y-1 focus-visible:-translate-y-1 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-primary active:translate-y-0 motion-reduce:transition-none";
 
 function LeaderboardLoading() {
 	return (
@@ -22,7 +22,7 @@ function LeaderboardLoading() {
 				{Array.from({ length: 5 }, (_, index) => (
 					<li
 						aria-hidden="true"
-						className="h-44 animate-pulse rounded-[1.5rem] border-[3px] border-black bg-muted/60 motion-reduce:animate-none"
+						className="h-56 animate-pulse rounded-[1.5rem] border-[3px] border-black bg-muted/60 motion-reduce:animate-none"
 						key={index}
 					/>
 				))}
