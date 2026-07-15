@@ -318,13 +318,23 @@ describe("createPokemonService", () => {
 		expect(store.getLeaderboard).toHaveBeenCalledWith(5);
 	});
 
-	test("returns an empty leaderboard when the database is unavailable", async () => {
+	test("returns an empty leaderboard when no Pokemon views have been recorded", async () => {
+		const service = createPokemonService(createStoreDouble(), providerDouble);
+
+		await expect(service.getPokemonLeaderboard()).resolves.toEqual([]);
+	});
+
+	test("raises SERVICE_UNAVAILABLE when the leaderboard store read fails", async () => {
 		const store = createStoreDouble();
 		store.getLeaderboard = mock(async () => {
 			throw createConnectionRefusedError();
 		});
 		const service = createPokemonService(store, providerDouble);
 
-		await expect(service.getPokemonLeaderboard()).resolves.toEqual([]);
+		await expect(service.getPokemonLeaderboard()).rejects.toMatchObject({
+			code: "SERVICE_UNAVAILABLE",
+			status: 503,
+			message: "Le classement Pokémon est temporairement indisponible.",
+		});
 	});
 });

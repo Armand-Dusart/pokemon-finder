@@ -168,8 +168,15 @@ export function createPokemonService(
 		},
 
 		async getPokemonLeaderboard() {
-			const result = await runStoreOperation(() => store.getLeaderboard(5));
-			return result === STORE_UNAVAILABLE ? [] : result;
+			try {
+				return await store.getLeaderboard(5);
+			} catch (error) {
+				throw new ORPCError("SERVICE_UNAVAILABLE", {
+					status: 503,
+					message: "Le classement Pokémon est temporairement indisponible.",
+					cause: error,
+				});
+			}
 		},
 	};
 }

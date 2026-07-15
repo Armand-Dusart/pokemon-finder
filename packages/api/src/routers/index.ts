@@ -53,6 +53,9 @@ export const appRouter = {
 		.output(z.object({ recorded: z.boolean() }))
 		.handler(({ input }) => pokemonService.recordPokemonView(input.slug)),
 	getPokemonLeaderboard: publicProcedure
+		.errors({
+			SERVICE_UNAVAILABLE: {},
+		})
 		.output(z.array(pokemonLeaderboardEntrySchema).max(5))
 		.handler(() => pokemonService.getPokemonLeaderboard()),
 };

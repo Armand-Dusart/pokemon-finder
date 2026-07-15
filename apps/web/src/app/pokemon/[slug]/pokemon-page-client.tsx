@@ -2,7 +2,7 @@
 
 import { Card } from "@heroui/react";
 import { ORPCError } from "@orpc/client";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { IconExclamationMark, IconMagnifier } from "nucleo-arcade";
 import { useEffect, useRef } from "react";
@@ -14,7 +14,10 @@ import PokemonStats from "@/components/pokemon/pokemon-stats";
 import PokemonTypeMatchups from "@/components/pokemon/pokemon-type-matchups";
 import { orpc } from "@/utils/orpc";
 
-import { shouldRecordPokemonView } from "./pokemon-view-tracking";
+import {
+	invalidatePokemonLeaderboard,
+	shouldRecordPokemonView,
+} from "./pokemon-view-tracking";
 
 type Props = {
 	slug: string;
@@ -78,6 +81,7 @@ function ErrorState({ error, slug }: { error: unknown; slug: string }) {
 }
 
 export default function PokemonPageClient({ slug }: Props) {
+	const queryClient = useQueryClient();
 	const pokemonQuery = useQuery(
 		orpc.getPokemonBySlug.queryOptions({ input: { slug } }),
 	);
@@ -85,6 +89,7 @@ export default function PokemonPageClient({ slug }: Props) {
 	const recordView = useMutation(
 		orpc.recordPokemonView.mutationOptions({
 			onError: () => undefined,
+			onSuccess: (result) => invalidatePokemonLeaderboard(queryClient, result),
 		}),
 	);
 
