@@ -1,6 +1,7 @@
 export function shouldRecordPokemonView(
 	recordedSlug: string | null,
 	loadedSlug: string | undefined,
+	querySucceeded: boolean,
 ) {
-	return Boolean(loadedSlug && recordedSlug !== loadedSlug);
+	return Boolean(querySucceeded && loadedSlug && recordedSlug !== loadedSlug);
 }

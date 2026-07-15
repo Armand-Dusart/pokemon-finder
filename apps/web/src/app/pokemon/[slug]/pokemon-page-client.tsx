@@ -90,12 +90,23 @@ export default function PokemonPageClient({ slug }: Props) {
 
 	useEffect(() => {
 		const loadedSlug = pokemonQuery.data?.identity.slug;
-		if (!shouldRecordPokemonView(recordedSlug.current, loadedSlug)) return;
+		if (
+			!shouldRecordPokemonView(
+				recordedSlug.current,
+				loadedSlug,
+				pokemonQuery.isSuccess,
+			)
+		)
+			return;
 
 		if (!loadedSlug) return;
 		recordedSlug.current = loadedSlug;
 		recordView.mutate({ slug: loadedSlug });
-	}, [pokemonQuery.data?.identity.slug, recordView.mutate]);
+	}, [
+		pokemonQuery.data?.identity.slug,
+		pokemonQuery.isSuccess,
+		recordView.mutate,
+	]);
 
 	if (pokemonQuery.isLoading) {
 		return (
