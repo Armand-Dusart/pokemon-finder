@@ -240,6 +240,29 @@ describe("createPokemonService", () => {
 		);
 	});
 
+	test("returns provider details when the Pokemon relation is missing", async () => {
+		const missingRelationError = Object.assign(
+			new Error('relation "pokemon" does not exist'),
+			{ code: "42P01" },
+		);
+		const service = createPokemonService(
+			{
+				...createStoreDouble(),
+				findBySlug: mock(async () => {
+					throw missingRelationError;
+				}),
+			},
+			{
+				searchPokemon: mock(async () => null),
+				fetchPokemon: mock(async () => persistedPokemon),
+			},
+		);
+
+		await expect(service.getPokemonBySlug("pikachu")).resolves.toEqual(
+			remotePokemonDetails,
+		);
+	});
+
 	test("returns provider details when DB becomes unavailable after caching", async () => {
 		const service = createPokemonService(
 			{

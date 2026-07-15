@@ -30,7 +30,7 @@ type PokemonStore = {
 	getLeaderboard(limit: number): Promise<PokemonLeaderboardEntry[]>;
 };
 
-const DB_UNAVAILABLE = Symbol("DB_UNAVAILABLE");
+const STORE_UNAVAILABLE = Symbol("STORE_UNAVAILABLE");
 
 function toLocalizedTypes(types: PokemonTypeKey[]) {
 	return types.map((type) => ({
@@ -66,37 +66,13 @@ function toPokemonDetails(payload: PersistedPokemon): PokemonDetails {
 	};
 }
 
-function isDatabaseConnectionError(error: unknown): boolean {
-	if (!(error instanceof Error)) {
-		return false;
-	}
-
-	const errorCode = "code" in error ? error.code : undefined;
-
-	if (
-		errorCode === "ECONNREFUSED" ||
-		errorCode === "ECONNRESET" ||
-		errorCode === "ENOTFOUND" ||
-		errorCode === "EAI_AGAIN" ||
-		errorCode === "ETIMEDOUT"
-	) {
-		return true;
-	}
-
-	return error.cause ? isDatabaseConnectionError(error.cause) : false;
-}
-
 async function runStoreOperation<T>(
 	operation: () => Promise<T>,
-): Promise<T | typeof DB_UNAVAILABLE> {
+): Promise<T | typeof STORE_UNAVAILABLE> {
 	try {
 		return await operation();
-	} catch (error) {
-		if (isDatabaseConnectionError(error)) {
-			return DB_UNAVAILABLE;
-		}
-
-		throw error;
+	} catch {
+		return STORE_UNAVAILABLE;
 	}
 }
 
@@ -116,7 +92,7 @@ export function createPokemonService(
 				store.search(query.trim()),
 			);
 
-			if (localResults !== DB_UNAVAILABLE && localResults.length > 0) {
+			if (localResults !== STORE_UNAVAILABLE && localResults.length > 0) {
 				return localResults;
 			}
 
@@ -131,7 +107,7 @@ export function createPokemonService(
 				store.findBySlug(normalizedSlug),
 			);
 
-			if (localPokemon !== DB_UNAVAILABLE && localPokemon) {
+			if (localPokemon !== STORE_UNAVAILABLE && localPokemon) {
 				return localPokemon;
 			}
 
@@ -158,7 +134,7 @@ export function createPokemonService(
 				store.save(remotePokemon),
 			);
 
-			if (storeSaveResult === DB_UNAVAILABLE) {
+			if (storeSaveResult === STORE_UNAVAILABLE) {
 				return toPokemonDetails(remotePokemon);
 			}
 
@@ -166,7 +142,7 @@ export function createPokemonService(
 				store.findBySlug(remotePokemon.slug),
 			);
 
-			if (persistedPokemon === DB_UNAVAILABLE) {
+			if (persistedPokemon === STORE_UNAVAILABLE) {
 				return toPokemonDetails(remotePokemon);
 			}
 
@@ -188,12 +164,12 @@ export function createPokemonService(
 			const result = await runStoreOperation(() =>
 				store.recordView(normalizedSlug),
 			);
-			return { recorded: result === DB_UNAVAILABLE ? false : result };
+			return { recorded: result === STORE_UNAVAILABLE ? false : result };
 		},
 
 		async getPokemonLeaderboard() {
 			const result = await runStoreOperation(() => store.getLeaderboard(5));
-			return result === DB_UNAVAILABLE ? [] : result;
+			return result === STORE_UNAVAILABLE ? [] : result;
 		},
 	};
 }
