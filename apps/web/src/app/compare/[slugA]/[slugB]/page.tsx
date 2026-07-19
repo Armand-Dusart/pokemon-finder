@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
+import ComparePageClient from "@/app/compare/compare-page-client";
+import { resolveFullComparisonRoute } from "@/app/compare/compare-route";
 import { getPokemonSeoIdentity } from "@/lib/pokemon-seo.server";
 import { buildCompareMetadata, getFallbackPokemonIdentity } from "@/lib/seo";
-
-import ComparePageClient from "./compare-page-client";
 
 type Props = {
 	params: Promise<{
@@ -39,14 +40,18 @@ export default async function ComparePage({ params }: Props) {
 		getPokemonSeoIdentity(slugA),
 		getPokemonSeoIdentity(slugB),
 	]);
-	const resolvedSlugA =
-		results[0].status === "fulfilled" && results[0].value
-			? results[0].value.slug
-			: slugA;
-	const resolvedSlugB =
-		results[1].status === "fulfilled" && results[1].value
-			? results[1].value.slug
-			: slugB;
+	const resolution = resolveFullComparisonRoute({
+		slugA,
+		slugB,
+		lookupA: results[0],
+		lookupB: results[1],
+	});
 
-	return <ComparePageClient slugA={resolvedSlugA} slugB={resolvedSlugB} />;
+	if ("redirectSlug" in resolution) {
+		redirect(`/compare/${encodeURIComponent(resolution.redirectSlug)}`);
+	}
+
+	return (
+		<ComparePageClient slugA={resolution.slugA} slugB={resolution.slugB} />
+	);
 }

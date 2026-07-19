@@ -1,11 +1,19 @@
 import { describe, expect, test } from "bun:test";
 import type { PokemonSearchResult } from "@pokemon-finder/api/pokemon/models";
+import {
+	Children,
+	isValidElement,
+	type ReactElement,
+	type ReactNode,
+} from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import {
-	CompactSearchSuggestions,
-	getNextSuggestionIndex,
-} from "./compact-search-suggestions";
+import ComparePokemonButton from "@/components/compare-pokemon-button";
+import { setMockPathname } from "@/test-helpers/mock-pathname.test";
+
+const { CompactSearchSuggestions, getNextSuggestionIndex } = await import(
+	"./compact-search-suggestions"
+);
 
 const results: PokemonSearchResult[] = [
 	{
@@ -24,8 +32,32 @@ const results: PokemonSearchResult[] = [
 	},
 ];
 
+function findElement<T extends object>(
+	node: ReactNode,
+	predicate: (element: ReactElement) => boolean,
+): ReactElement<T> | null {
+	if (!isValidElement<{ children?: ReactNode }>(node)) {
+		return null;
+	}
+
+	if (predicate(node)) {
+		return node as ReactElement<T>;
+	}
+
+	for (const child of Children.toArray(node.props.children)) {
+		const result = findElement<T>(child, predicate);
+		if (result) {
+			return result;
+		}
+	}
+
+	return null;
+}
+
 describe("CompactSearchSuggestions", () => {
-	test("renders compact linked options without comparison actions", () => {
+	test("renders separate fiche and comparison links for each suggestion", () => {
+		setMockPathname("/pokemon/pikachu");
+
 		const html = renderToStaticMarkup(
 			<CompactSearchSuggestions
 				activeIndex={0}
@@ -38,9 +70,33 @@ describe("CompactSearchSuggestions", () => {
 		expect(html).toContain('role="listbox"');
 		expect(html.match(/role="option"/g)).toHaveLength(2);
 		expect(html).toContain('href="/pokemon/pikachu"');
+		expect(html).toContain('href="/compare/pikachu"');
+		expect(html).toContain('href="/compare/pikachu/raichu"');
+		expect(html).toContain('aria-label="Comparer Pikachu"');
 		expect(html).toContain('aria-selected="true"');
-		expect(html).not.toContain("Comparer");
 		expect(html).not.toContain("shadow-none");
+	});
+
+	test("closes the menu when a comparison link is followed", () => {
+		setMockPathname("/pokemon/pikachu");
+
+		let selectionCount = 0;
+		const suggestions = CompactSearchSuggestions({
+			activeIndex: 0,
+			isLoading: false,
+			results,
+			onSelect: () => {
+				selectionCount += 1;
+			},
+		});
+		const comparisonButton = findElement<{ onNavigate?: () => void }>(
+			suggestions,
+			(element) => element.type === ComparePokemonButton,
+		);
+
+		expect(comparisonButton).not.toBeNull();
+		comparisonButton?.props.onNavigate?.();
+		expect(selectionCount).toBe(1);
 	});
 });
 

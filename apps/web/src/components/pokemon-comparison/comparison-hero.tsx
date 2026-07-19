@@ -1,6 +1,9 @@
 import { Card } from "@heroui/react";
+import type { Route } from "next";
 import Link from "next/link";
+import { IconXmark } from "nucleo-arcade";
 
+import ComparisonOpponentPicker from "@/app/compare/comparison-opponent-picker";
 import { getComparisonInsights } from "@/components/pokemon/editorial-insights";
 import PokemonFormBadge from "@/components/pokemon/pokemon-form-badge";
 import PokemonTypeChip from "@/components/pokemon/pokemon-type-chip";
@@ -9,18 +12,31 @@ import type { ComparedPokemon } from "./types";
 
 type Props = {
 	left: ComparedPokemon;
-	right: ComparedPokemon;
+	right?: ComparedPokemon;
 };
 
 function PokemonSummary({
 	pokemon,
 	total,
+	isRemovable = false,
+	removeHref,
 }: {
 	pokemon: ComparedPokemon;
 	total: number;
+	isRemovable?: boolean;
+	removeHref?: Route;
 }) {
 	return (
-		<section className="flex min-w-0 flex-col items-center text-center">
+		<section className="relative flex min-w-0 flex-col items-center text-center">
+			{isRemovable && removeHref ? (
+				<Link
+					aria-label={`Retirer ${pokemon.identity.name}`}
+					className="absolute top-0 right-0 inline-flex size-10 items-center justify-center rounded-xl border-[3px] border-black bg-white shadow-[0_3px_0_0_rgb(0_0_0)] transition-transform duration-150 ease-out hover:-translate-y-[1px] focus-visible:outline-3 focus-visible:outline-offset-3 active:translate-y-[2px] active:shadow-[0_1px_0_0_rgb(0_0_0)] motion-reduce:transition-none"
+					href={removeHref}
+				>
+					<IconXmark aria-hidden="true" className="size-4" />
+				</Link>
+			) : null}
 			<div className="flex size-36 items-center justify-center rounded-[2rem] border-[3px] border-black bg-white p-4">
 				<img
 					alt=""
@@ -60,48 +76,69 @@ function PokemonSummary({
 }
 
 export default function ComparisonHero({ left, right }: Props) {
-	const insights = getComparisonInsights(left.stats, right.stats);
-	const totalDifference = Math.abs(insights.leftTotal - insights.rightTotal);
-	const gap = insights.largestGap;
+	const insights = right
+		? getComparisonInsights(left.stats, right.stats)
+		: null;
+	const leftTotal = insights
+		? insights.leftTotal
+		: Object.values(left.stats).reduce((total, value) => total + value, 0);
+	const totalDifference = insights
+		? Math.abs(insights.leftTotal - insights.rightTotal)
+		: null;
+	const gap = insights?.largestGap;
 
 	return (
 		<Card className="overflow-hidden rounded-[2rem] border-[3px] border-black bg-card text-card-foreground shadow-[0_10px_0_0_rgb(0_0_0)]">
 			<Card.Content className="p-5 sm:p-7">
 				<div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center">
-					<PokemonSummary pokemon={left} total={insights.leftTotal} />
+					<PokemonSummary pokemon={left} total={leftTotal} />
 					<div className="mx-auto grid size-14 place-items-center rounded-full border-[3px] border-black bg-primary font-black text-primary-foreground text-xl shadow-[0_4px_0_0_rgb(0_0_0)]">
 						VS
 					</div>
-					<PokemonSummary pokemon={right} total={insights.rightTotal} />
+					{right && insights ? (
+						<PokemonSummary
+							isRemovable
+							pokemon={right}
+							removeHref={
+								`/compare/${encodeURIComponent(left.identity.slug)}` as Route
+							}
+							total={insights.rightTotal}
+						/>
+					) : (
+						<ComparisonOpponentPicker baseSlug={left.identity.slug} />
+					)}
 				</div>
 
-				<div className="mt-7 grid gap-3 border-black border-t-[3px] pt-5 md:grid-cols-2">
-					<div className="rounded-[1.35rem] border-[3px] border-black bg-secondary p-4 text-secondary-foreground">
-						<p className="font-black text-xs uppercase tracking-[0.08em]">
-							Écart total
-						</p>
-						<p className="mt-2 font-black text-lg">
-							{totalDifference === 0
-								? "Profils à égalité"
-								: `${totalDifference} points d’écart`}
-						</p>
-						<p className="mt-1 font-semibold text-sm">
-							Un total plus élevé ne suffit pas à déterminer le meilleur choix.
-						</p>
+				{insights && gap && totalDifference !== null ? (
+					<div className="mt-7 grid gap-3 border-black border-t-[3px] pt-5 md:grid-cols-2">
+						<div className="rounded-[1.35rem] border-[3px] border-black bg-secondary p-4 text-secondary-foreground">
+							<p className="font-black text-xs uppercase tracking-[0.08em]">
+								Écart total
+							</p>
+							<p className="mt-2 font-black text-lg">
+								{totalDifference === 0
+									? "Profils à égalité"
+									: `${totalDifference} points d’écart`}
+							</p>
+							<p className="mt-1 font-semibold text-sm">
+								Un total plus élevé ne suffit pas à déterminer le meilleur
+								choix.
+							</p>
+						</div>
+						<div className="rounded-[1.35rem] border-[3px] border-black bg-warning p-4 text-warning-foreground">
+							<p className="font-black text-xs uppercase tracking-[0.08em]">
+								Différence la plus marquée
+							</p>
+							<p className="mt-2 font-black text-lg">
+								{gap.label} · {gap.absoluteDifference} points
+							</p>
+							<p className="mt-1 font-semibold text-sm">
+								{left.identity.name} {gap.leftValue} — {right?.identity.name}{" "}
+								{gap.rightValue}
+							</p>
+						</div>
 					</div>
-					<div className="rounded-[1.35rem] border-[3px] border-black bg-warning p-4 text-warning-foreground">
-						<p className="font-black text-xs uppercase tracking-[0.08em]">
-							Différence la plus marquée
-						</p>
-						<p className="mt-2 font-black text-lg">
-							{gap.label} · {gap.absoluteDifference} points
-						</p>
-						<p className="mt-1 font-semibold text-sm">
-							{left.identity.name} {gap.leftValue} — {right.identity.name}{" "}
-							{gap.rightValue}
-						</p>
-					</div>
-				</div>
+				) : null}
 			</Card.Content>
 		</Card>
 	);
