@@ -4,6 +4,7 @@ import { Input } from "@heroui/react";
 import type { PokemonSearchResult } from "@pokemon-finder/api/pokemon/models";
 import { normalizePokemonSlug } from "@pokemon-finder/api/pokemon/slug";
 import { useQuery } from "@tanstack/react-query";
+import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useState } from "react";
 
@@ -15,7 +16,10 @@ type Props = {
 	baseSlug: string;
 };
 
-export function getComparisonDestination(baseSlug: string, targetSlug: string) {
+export function getComparisonDestination(
+	baseSlug: string,
+	targetSlug: string,
+): Route | null {
 	const normalizedBaseSlug = normalizePokemonSlug(baseSlug);
 	const normalizedTargetSlug = normalizePokemonSlug(targetSlug);
 
@@ -23,7 +27,7 @@ export function getComparisonDestination(baseSlug: string, targetSlug: string) {
 		return null;
 	}
 
-	return `/compare/${encodeURIComponent(normalizedBaseSlug)}/${encodeURIComponent(normalizedTargetSlug)}`;
+	return `/compare/${encodeURIComponent(normalizedBaseSlug)}/${encodeURIComponent(normalizedTargetSlug)}` as Route;
 }
 
 function SearchResult({

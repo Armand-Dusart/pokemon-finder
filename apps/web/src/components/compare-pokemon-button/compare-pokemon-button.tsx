@@ -2,6 +2,7 @@
 
 import { Tooltip } from "@heroui/react";
 import { cn } from "@pokemon-finder/ui/lib/utils";
+import type { Route } from "next";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { IconSword } from "nucleo-arcade";
@@ -21,20 +22,23 @@ function decodePathSegment(segment: string) {
 	}
 }
 
-export function getComparisonHref(pathname: string | null, targetSlug: string) {
+export function getComparisonHref(
+	pathname: string | null,
+	targetSlug: string,
+): Route {
 	const targetSegment = encodeURIComponent(targetSlug);
 	const detailMatch = pathname?.match(/^\/pokemon\/([^/]+)$/);
 
 	if (!detailMatch) {
-		return `/compare/${targetSegment}`;
+		return `/compare/${targetSegment}` as Route;
 	}
 
 	const currentSlug = decodePathSegment(detailMatch[1]);
 	if (currentSlug === targetSlug) {
-		return `/compare/${targetSegment}`;
+		return `/compare/${targetSegment}` as Route;
 	}
 
-	return `/compare/${encodeURIComponent(currentSlug)}/${targetSegment}`;
+	return `/compare/${encodeURIComponent(currentSlug)}/${targetSegment}` as Route;
 }
 
 export default function ComparePokemonButton({

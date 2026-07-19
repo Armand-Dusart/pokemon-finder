@@ -1,4 +1,5 @@
 import { Card } from "@heroui/react";
+import type { Route } from "next";
 import Link from "next/link";
 import { IconXmark } from "nucleo-arcade";
 
@@ -23,7 +24,7 @@ function PokemonSummary({
 	pokemon: ComparedPokemon;
 	total: number;
 	isRemovable?: boolean;
-	removeHref?: string;
+	removeHref?: Route;
 }) {
 	return (
 		<section className="relative flex min-w-0 flex-col items-center text-center">
@@ -98,7 +99,9 @@ export default function ComparisonHero({ left, right }: Props) {
 						<PokemonSummary
 							isRemovable
 							pokemon={right}
-							removeHref={`/compare/${encodeURIComponent(left.identity.slug)}`}
+							removeHref={
+								`/compare/${encodeURIComponent(left.identity.slug)}` as Route
+							}
 							total={insights.rightTotal}
 						/>
 					) : (
