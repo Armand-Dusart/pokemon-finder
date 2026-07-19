@@ -46,7 +46,7 @@
           "level": "warn",
           "fix": "safe",
           "options": {
-            "functions": ["clsx", "cva", "cn"]
+            "functions": ["clsx", "cn"]
           }
         }
       },
