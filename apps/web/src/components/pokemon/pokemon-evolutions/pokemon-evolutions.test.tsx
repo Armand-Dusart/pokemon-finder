@@ -1,12 +1,16 @@
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import PokemonEvolutions from "./pokemon-evolutions";
+import { setMockPathname } from "@/test-helpers/mock-pathname.test";
+
+const { default: PokemonEvolutions } = await import("./pokemon-evolutions");
 
 const psychicType = { key: "psychic" as const, label: "Psy" };
 
 describe("PokemonEvolutions", () => {
 	test("groups alternative evolutions in the same vertical stage", () => {
+		setMockPathname("/pokemon/gardevoir");
+
 		const html = renderToStaticMarkup(
 			<PokemonEvolutions
 				currentSlug="gardevoir"
@@ -55,6 +59,8 @@ describe("PokemonEvolutions", () => {
 	});
 
 	test("exposes comparison links for alternatives but not the current evolution", () => {
+		setMockPathname("/pokemon/gardevoir");
+
 		const html = renderToStaticMarkup(
 			<PokemonEvolutions
 				currentSlug="gardevoir"
@@ -80,7 +86,7 @@ describe("PokemonEvolutions", () => {
 		);
 
 		expect(html).toContain('href="/pokemon/ralts"');
-		expect(html).toMatch(/href="\/compare\/(?:pikachu\/)?ralts"/);
+		expect(html).toContain('href="/compare/gardevoir/ralts"');
 		expect(html).toContain('aria-label="Comparer Tarsal"');
 		expect(html).toContain('href="/pokemon/gardevoir"');
 		expect(html).not.toContain('aria-label="Comparer Gardevoir"');

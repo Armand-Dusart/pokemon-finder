@@ -62,7 +62,7 @@ export default function EvolutionBranchCard({
 		return (
 			<Link
 				aria-current="page"
-				className={cardClassName}
+				className={`${cardClassName} transition-colors transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-3 motion-reduce:transition-none`}
 				href={`/pokemon/${evolution.slug}`}
 			>
 				{content}

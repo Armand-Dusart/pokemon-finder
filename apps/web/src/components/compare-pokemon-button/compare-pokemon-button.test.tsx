@@ -1,22 +1,10 @@
-import { describe, expect, mock, test } from "bun:test";
-import { Children, isValidElement, type ReactNode } from "react";
+import { describe, expect, test } from "bun:test";
+import { Children, isValidElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-function TooltipRoot({ children }: { children: ReactNode }) {
-	return <>{children}</>;
-}
+import { setMockPathname } from "@/test-helpers/mock-pathname.test";
 
-function TooltipContent({ children }: { children: ReactNode }) {
-	return <span data-tooltip-content>{children}</span>;
-}
-
-const Tooltip = Object.assign(TooltipRoot, { Content: TooltipContent });
-
-mock.module("@heroui/react", () => ({ Tooltip }));
-
-mock.module("next/navigation", () => ({
-	usePathname: () => "/pokemon/pikachu",
-}));
+setMockPathname("/pokemon/pikachu");
 
 const { default: ComparePokemonButton, getComparisonHref } = await import(
 	"./compare-pokemon-button"
@@ -57,16 +45,27 @@ describe("getComparisonHref", () => {
 });
 
 describe("ComparePokemonButton", () => {
-	test("renders a labelled icon-only comparison link and its tooltip content", () => {
+	test("renders a labelled icon-only comparison link and tooltip content", () => {
 		const html = renderToStaticMarkup(
 			<ComparePokemonButton targetName="Raichu" targetSlug="raichu" />,
 		);
 
 		expect(html).toContain('href="/compare/pikachu/raichu"');
 		expect(html).toContain('aria-label="Comparer Raichu"');
-		expect(html).toContain(
-			'<span data-tooltip-content="true">Comparer Raichu</span>',
-		);
+
+		const button = ComparePokemonButton({
+			targetName: "Raichu",
+			targetSlug: "raichu",
+		});
+		const [, tooltipContent] = Children.toArray(button.props.children);
+
+		if (!isValidElement<{ children?: string }>(tooltipContent)) {
+			throw new Error(
+				"Expected the comparison button to render tooltip content.",
+			);
+		}
+
+		expect(tooltipContent.props.children).toBe("Comparer Raichu");
 	});
 
 	test("calls onNavigate when its comparison link is followed", () => {

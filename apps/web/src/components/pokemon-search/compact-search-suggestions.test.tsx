@@ -1,4 +1,4 @@
-import { describe, expect, mock, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import type { PokemonSearchResult } from "@pokemon-finder/api/pokemon/models";
 import {
 	Children,
@@ -9,10 +9,7 @@ import {
 import { renderToStaticMarkup } from "react-dom/server";
 
 import ComparePokemonButton from "@/components/compare-pokemon-button";
-
-mock.module("next/navigation", () => ({
-	usePathname: () => "/pokemon/pikachu",
-}));
+import { setMockPathname } from "@/test-helpers/mock-pathname.test";
 
 const { CompactSearchSuggestions, getNextSuggestionIndex } = await import(
 	"./compact-search-suggestions"
@@ -59,6 +56,8 @@ function findElement<T extends object>(
 
 describe("CompactSearchSuggestions", () => {
 	test("renders separate fiche and comparison links for each suggestion", () => {
+		setMockPathname("/pokemon/pikachu");
+
 		const html = renderToStaticMarkup(
 			<CompactSearchSuggestions
 				activeIndex={0}
@@ -79,6 +78,8 @@ describe("CompactSearchSuggestions", () => {
 	});
 
 	test("closes the menu when a comparison link is followed", () => {
+		setMockPathname("/pokemon/pikachu");
+
 		let selectionCount = 0;
 		const suggestions = CompactSearchSuggestions({
 			activeIndex: 0,
