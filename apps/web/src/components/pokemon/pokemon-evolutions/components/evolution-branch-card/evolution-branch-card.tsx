@@ -15,10 +15,10 @@ export default function EvolutionBranchCard({
 	evolution,
 	isCurrentPokemon,
 }: Props) {
-	const cardClassName = `flex h-full min-w-0 items-center gap-3 rounded-[1.35rem] border-[3px] border-black p-3 shadow-[0_3px_0_0_rgb(0_0_0)] transition-colors transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-3 motion-reduce:transition-none ${
+	const cardClassName = `flex h-full min-w-0 items-center gap-3 rounded-[1.35rem] border-[3px] border-black p-3 shadow-[0_3px_0_0_rgb(0_0_0)] ${
 		isCurrentPokemon
 			? "bg-linear-to-r from-warning via-white to-warning/45"
-			: "bg-white hover:bg-warning/20"
+			: "bg-white"
 	}`;
 
 	const content = (
@@ -71,9 +71,9 @@ export default function EvolutionBranchCard({
 	}
 
 	return (
-		<div className="relative">
+		<div className="group relative h-full transition-transform focus-within:-translate-y-0.5 hover:-translate-y-0.5 motion-reduce:transition-none">
 			<Link
-				className={`${cardClassName} pr-16`}
+				className={`${cardClassName} pr-16 transition-colors focus-visible:outline-3 focus-visible:outline-offset-3 group-hover:bg-warning/20`}
 				href={`/pokemon/${evolution.slug}`}
 			>
 				{content}

@@ -80,6 +80,7 @@ describe("PokemonEvolutions", () => {
 		);
 
 		expect(html).toContain('href="/pokemon/ralts"');
+		expect(html).toMatch(/href="\/compare\/(?:pikachu\/)?ralts"/);
 		expect(html).toContain('aria-label="Comparer Tarsal"');
 		expect(html).toContain('href="/pokemon/gardevoir"');
 		expect(html).not.toContain('aria-label="Comparer Gardevoir"');

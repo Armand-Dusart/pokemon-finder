@@ -88,7 +88,7 @@ export default function PokemonVariants({ currentSlug, variants }: Props) {
 						const className = `flex h-full flex-col gap-4 rounded-[1.6rem] border-[3px] border-black p-4 shadow-[0_5px_0_0_rgb(0_0_0)] ${
 							isCurrent
 								? "bg-linear-to-br from-warning via-white to-secondary/35"
-								: "bg-white transition-transform hover:-translate-y-1 focus-visible:outline-3 focus-visible:outline-offset-3 motion-reduce:transition-none"
+								: "bg-white focus-visible:outline-3 focus-visible:outline-offset-3"
 						}`;
 
 						return (
@@ -98,7 +98,7 @@ export default function PokemonVariants({ currentSlug, variants }: Props) {
 										<VariantContent isCurrent variant={variant} />
 									</div>
 								) : (
-									<div className="relative">
+									<div className="group relative h-full transition-transform focus-within:-translate-y-1 hover:-translate-y-1 motion-reduce:transition-none">
 										<Link
 											className={className}
 											href={`/pokemon/${variant.slug}`}

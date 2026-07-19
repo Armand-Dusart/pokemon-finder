@@ -35,6 +35,7 @@ describe("PokemonVariants", () => {
 
 		expect(html).not.toContain('aria-label="Comparer Pikachu"');
 		expect(html).toContain('href="/pokemon/pikachu-rock-star"');
+		expect(html).toMatch(/href="\/compare\/(?:pikachu\/)?pikachu-rock-star"/);
 		expect(html).toContain('aria-label="Comparer Pikachu Rock Star"');
 		expect(html).not.toMatch(/<a\b(?:(?!<\/a>)[\s\S])*<a\b/);
 	});

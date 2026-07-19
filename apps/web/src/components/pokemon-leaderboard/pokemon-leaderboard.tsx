@@ -12,7 +12,10 @@ import { orpc } from "@/utils/orpc";
 import { getPokemonLeaderboardState } from "./pokemon-leaderboard-state";
 
 const interactiveCardClassName =
-	"group flex h-full flex-col rounded-[1.5rem] border-[3px] border-black p-4 shadow-[0_6px_0_0_rgb(0_0_0)] transition-transform hover:-translate-y-1 focus-visible:-translate-y-1 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-foreground active:translate-y-0 motion-reduce:transition-none";
+	"group flex h-full flex-col rounded-[1.5rem] border-[3px] border-black p-4 shadow-[0_6px_0_0_rgb(0_0_0)] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-foreground";
+
+const interactiveCardItemClassName =
+	"group relative h-full transition-transform hover:-translate-y-1 focus-within:-translate-y-1 active:translate-y-0 motion-reduce:transition-none";
 
 const podiumStyles = {
 	1: {
@@ -100,7 +103,10 @@ function PodiumItem({
 	const style = podiumStyles[rank];
 
 	return (
-		<li className={`${style.item} relative`} data-podium-rank={rank}>
+		<li
+			className={`${style.item} ${interactiveCardItemClassName}`}
+			data-podium-rank={rank}
+		>
 			<Link
 				className={`${interactiveCardClassName} ${style.card}`}
 				href={`/pokemon/${entry.slug}`}
@@ -141,7 +147,7 @@ function HonorableMentionItem({
 	rank: number;
 }) {
 	return (
-		<li className="relative" data-honorable-rank={rank}>
+		<li className={interactiveCardItemClassName} data-honorable-rank={rank}>
 			<Link
 				className={`${interactiveCardClassName} min-h-48 bg-card sm:min-h-44`}
 				href={`/pokemon/${entry.slug}`}

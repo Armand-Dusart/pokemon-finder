@@ -32,6 +32,9 @@ describe("LeaderboardList", () => {
 
 		for (const entry of entries) {
 			expect(html).toContain(`href="/pokemon/${entry.slug}"`);
+			expect(html).toMatch(
+				new RegExp(`href="/compare/(?:pikachu/)?${entry.slug}"`),
+			);
 			expect(html).toContain(`aria-label="Comparer ${entry.name}"`);
 		}
 
