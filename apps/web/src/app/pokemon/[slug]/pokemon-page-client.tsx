@@ -12,6 +12,7 @@ import PokemonEvolutions from "@/components/pokemon/pokemon-evolutions";
 import PokemonHero from "@/components/pokemon/pokemon-hero";
 import PokemonStats from "@/components/pokemon/pokemon-stats";
 import PokemonTypeMatchups from "@/components/pokemon/pokemon-type-matchups";
+import PokemonVariants from "@/components/pokemon/pokemon-variants";
 import { orpc } from "@/utils/orpc";
 
 import {
@@ -85,6 +86,15 @@ export default function PokemonPageClient({ slug }: Props) {
 	const pokemonQuery = useQuery(
 		orpc.getPokemonBySlug.queryOptions({ input: { slug } }),
 	);
+	const variantsQuery = useQuery({
+		...orpc.getPokemonVariants.queryOptions({
+			input: {
+				slug: pokemonQuery.data?.identity.slug ?? slug,
+			},
+		}),
+		enabled: pokemonQuery.isSuccess,
+		retry: false,
+	});
 	const recordedSlug = useRef<string | null>(null);
 	const recordView = useMutation(
 		orpc.recordPokemonView.mutationOptions({
@@ -132,7 +142,7 @@ export default function PokemonPageClient({ slug }: Props) {
 	return (
 		<main
 			id="main-content"
-			className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 md:px-6 lg:py-10 xl:px-10"
+			className="mx-auto flex w-full min-w-0 max-w-7xl flex-1 flex-col gap-6 px-4 py-8 md:px-6 lg:py-10 xl:px-10"
 		>
 			<PokemonHero
 				identity={pokemonQuery.data.identity}
@@ -144,6 +154,10 @@ export default function PokemonPageClient({ slug }: Props) {
 			<PokemonEvolutions
 				currentSlug={pokemonQuery.data.identity.slug}
 				evolutions={pokemonQuery.data.evolutions}
+			/>
+			<PokemonVariants
+				currentSlug={pokemonQuery.data.identity.slug}
+				variants={variantsQuery.data ?? []}
 			/>
 		</main>
 	);

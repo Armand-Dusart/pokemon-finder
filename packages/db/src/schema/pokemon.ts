@@ -15,6 +15,12 @@ export const matchupEffectivenessEnum = pgEnum("matchup_effectiveness", [
 	"neutral",
 ]);
 
+export const pokemonFormKindEnum = pgEnum("pokemon_form_kind", [
+	"standard",
+	"mega",
+	"primal",
+]);
+
 export const pokemon = pgTable(
 	"pokemon",
 	{
@@ -26,6 +32,7 @@ export const pokemon = pgTable(
 		imageUrl: varchar("image_url", { length: 512 }).notNull(),
 		primaryType: varchar("primary_type", { length: 32 }).notNull(),
 		secondaryType: varchar("secondary_type", { length: 32 }),
+		formKind: pokemonFormKindEnum("form_kind").default("standard").notNull(),
 		createdAt: timestamp("created_at", { withTimezone: true })
 			.defaultNow()
 			.notNull(),
@@ -68,6 +75,10 @@ export const pokemonEvolutions = pgTable(
 			.notNull()
 			.references(() => pokemon.id, { onDelete: "cascade" }),
 		orderIndex: integer("order_index").notNull(),
+		stage: integer("stage"),
+		parentPokemonId: integer("parent_pokemon_id").references(() => pokemon.id, {
+			onDelete: "cascade",
+		}),
 	},
 	(table) => [
 		primaryKey({ columns: [table.fromPokemonId, table.toPokemonId] }),

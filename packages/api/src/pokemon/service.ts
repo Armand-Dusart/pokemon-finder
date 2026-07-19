@@ -6,6 +6,7 @@ import type {
 	PokemonLeaderboardEntry,
 	PokemonSearchResult,
 	PokemonTypeKey,
+	PokemonVariant,
 } from "./models";
 import { toPokemonSearchResult } from "./pokeapi";
 import { normalizePokemonSlug } from "./slug";
@@ -14,6 +15,7 @@ import { getFrenchTypeLabel } from "./type-chart";
 type PokemonProvider = {
 	searchPokemon(query: string): Promise<PokemonSearchResult | null>;
 	fetchPokemon(slug: string): Promise<PersistedPokemon | null>;
+	fetchPokemonVariants?(slug: string): Promise<PokemonVariant[]>;
 };
 
 type PokemonStore = {
@@ -47,16 +49,20 @@ function toPokemonDetails(payload: PersistedPokemon): PokemonDetails {
 			pokedexNumber: payload.pokedexNumber,
 			imageUrl: payload.imageUrl,
 			types: toLocalizedTypes(payload.types),
+			formKind: payload.formKind,
 		},
-		evolutions: payload.evolutions.map((evolution) =>
-			toPokemonSearchResult({
+		evolutions: payload.evolutions.map((evolution) => ({
+			...toPokemonSearchResult({
 				slug: evolution.slug,
 				nameFr: evolution.nameFr,
 				nameEn: evolution.nameEn,
 				imageUrl: evolution.imageUrl,
 				types: evolution.types,
+				formKind: evolution.formKind,
 			}),
-		),
+			stage: evolution.stage,
+			parentSlug: evolution.parentSlug,
+		})),
 		matchups: {
 			weak: payload.matchups.weak.map(getFrenchTypeLabel),
 			resist: payload.matchups.resist.map(getFrenchTypeLabel),
@@ -155,6 +161,20 @@ export function createPokemonService(
 			}
 
 			return persistedPokemon;
+		},
+
+		async getPokemonVariants(slug: string) {
+			const normalizedSlug = normalizePokemonSlug(slug);
+
+			if (!normalizedSlug || !provider.fetchPokemonVariants) {
+				return [];
+			}
+
+			try {
+				return await provider.fetchPokemonVariants(normalizedSlug);
+			} catch {
+				return [];
+			}
 		},
 
 		async recordPokemonView(slug: string) {

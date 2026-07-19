@@ -15,6 +15,12 @@ const searchResult: PokemonSearchResult = {
 	types: [{ key: "electric", label: "Électrik" }],
 };
 
+const evolution = {
+	...searchResult,
+	stage: 1,
+	parentSlug: null,
+};
+
 const pokemonDetails: PokemonDetails = {
 	identity: {
 		slug: "pikachu",
@@ -23,7 +29,7 @@ const pokemonDetails: PokemonDetails = {
 		imageUrl: searchResult.imageUrl,
 		types: searchResult.types,
 	},
-	evolutions: [searchResult],
+	evolutions: [evolution],
 	matchups: {
 		weak: ["Sol"],
 		resist: ["Acier", "Vol", "Électrik"],
@@ -47,7 +53,7 @@ const remotePokemonDetails: PokemonDetails = {
 		imageUrl: searchResult.imageUrl,
 		types: searchResult.types,
 	},
-	evolutions: [searchResult],
+	evolutions: [evolution],
 	matchups: {
 		weak: ["Sol"],
 		resist: ["Électrik", "Vol", "Acier"],
@@ -85,6 +91,8 @@ const persistedPokemon: PersistedPokemon = {
 			nameEn: "pikachu",
 			imageUrl: searchResult.imageUrl,
 			types: ["electric"],
+			stage: 1,
+			parentSlug: null,
 		},
 	],
 	matchups: {

@@ -40,6 +40,7 @@ function toPokemonIdentity(record: PersistedPokemonRow) {
 		pokedexNumber: record.pokedexNumber,
 		imageUrl: record.imageUrl,
 		types: toLocalizedTypes(types),
+		formKind: record.formKind,
 	};
 }
 
@@ -68,6 +69,7 @@ export function createPokemonStore(database: Database) {
 					types: [record.primaryType, record.secondaryType].filter(
 						(value): value is PokemonTypeKey => Boolean(value),
 					) as PokemonTypeKey[],
+					formKind: record.formKind,
 				}),
 			);
 		},
@@ -112,7 +114,24 @@ export function createPokemonStore(database: Database) {
 				return null;
 			}
 
-			const evolutionIds = evolutionLinks.map((link) => link.toPokemonId);
+			if (
+				evolutionLinks.some(
+					(link) =>
+						link.stage === null ||
+						(link.stage > 1 && link.parentPokemonId === null),
+				)
+			) {
+				return null;
+			}
+
+			const evolutionIds = [
+				...new Set(
+					evolutionLinks.flatMap((link) => [
+						link.toPokemonId,
+						...(link.parentPokemonId === null ? [] : [link.parentPokemonId]),
+					]),
+				),
+			];
 			const evolutionRecords = await database
 				.select()
 				.from(pokemon)
@@ -120,22 +139,46 @@ export function createPokemonStore(database: Database) {
 			const evolutionById = new Map(
 				evolutionRecords.map((item) => [item.id, item]),
 			);
+			const evolutions: PokemonDetails["evolutions"] = [];
+
+			for (const link of evolutionLinks) {
+				const item = evolutionById.get(link.toPokemonId);
+
+				if (!item || link.stage === null) {
+					return null;
+				}
+
+				if (item.formKind !== "standard") {
+					continue;
+				}
+
+				const parent =
+					link.parentPokemonId === null
+						? null
+						: evolutionById.get(link.parentPokemonId);
+
+				if (link.parentPokemonId !== null && !parent) {
+					return null;
+				}
+
+				evolutions.push({
+					slug: item.slug,
+					name: item.nameFr || item.nameEn,
+					imageUrl: item.imageUrl,
+					types: toLocalizedTypes(
+						[item.primaryType, item.secondaryType].filter(
+							(value): value is PokemonTypeKey => Boolean(value),
+						) as PokemonTypeKey[],
+					),
+					formKind: item.formKind,
+					stage: link.stage,
+					parentSlug: parent?.slug ?? null,
+				});
+			}
 
 			return {
 				identity: toPokemonIdentity(record),
-				evolutions: evolutionLinks
-					.map((link) => evolutionById.get(link.toPokemonId))
-					.filter((item): item is PersistedPokemonRow => Boolean(item))
-					.map((item) => ({
-						slug: item.slug,
-						name: item.nameFr || item.nameEn,
-						imageUrl: item.imageUrl,
-						types: toLocalizedTypes(
-							[item.primaryType, item.secondaryType].filter(
-								(value): value is PokemonTypeKey => Boolean(value),
-							) as PokemonTypeKey[],
-						),
-					})),
+				evolutions,
 				matchups: {
 					weak: matchupRecords
 						.filter((entry) => entry.effectiveness === "weak")
@@ -165,6 +208,12 @@ export function createPokemonStore(database: Database) {
 		},
 
 		async save(payload: PersistedPokemon) {
+			const primaryType = payload.types[0];
+
+			if (!primaryType) {
+				throw new Error("Pokemon must have a primary type");
+			}
+
 			await database.transaction(async (tx) => {
 				await tx
 					.insert(pokemon)
@@ -174,8 +223,9 @@ export function createPokemonStore(database: Database) {
 						nameFr: payload.nameFr,
 						nameEn: payload.nameEn,
 						imageUrl: payload.imageUrl,
-						primaryType: payload.types[0],
+						primaryType,
 						secondaryType: payload.types[1] ?? null,
+						formKind: payload.formKind,
 						updatedAt: sql`now()`,
 					})
 					.onConflictDoUpdate({
@@ -185,8 +235,9 @@ export function createPokemonStore(database: Database) {
 							nameFr: payload.nameFr,
 							nameEn: payload.nameEn,
 							imageUrl: payload.imageUrl,
-							primaryType: payload.types[0],
+							primaryType,
 							secondaryType: payload.types[1] ?? null,
+							formKind: payload.formKind,
 							updatedAt: sql`now()`,
 						},
 					});
@@ -234,6 +285,12 @@ export function createPokemonStore(database: Database) {
 				]);
 
 				for (const evolution of payload.evolutions) {
+					const evolutionPrimaryType = evolution.types[0];
+
+					if (!evolutionPrimaryType) {
+						throw new Error("Evolution must have a primary type");
+					}
+
 					await tx
 						.insert(pokemon)
 						.values({
@@ -242,8 +299,9 @@ export function createPokemonStore(database: Database) {
 							nameFr: evolution.nameFr,
 							nameEn: evolution.nameEn,
 							imageUrl: evolution.imageUrl,
-							primaryType: evolution.types[0],
+							primaryType: evolutionPrimaryType,
 							secondaryType: evolution.types[1] ?? null,
+							formKind: evolution.formKind,
 							updatedAt: sql`now()`,
 						})
 						.onConflictDoUpdate({
@@ -252,8 +310,9 @@ export function createPokemonStore(database: Database) {
 								nameFr: evolution.nameFr,
 								nameEn: evolution.nameEn,
 								imageUrl: evolution.imageUrl,
-								primaryType: evolution.types[0],
+								primaryType: evolutionPrimaryType,
 								secondaryType: evolution.types[1] ?? null,
+								formKind: evolution.formKind,
 								updatedAt: sql`now()`,
 							},
 						});
@@ -287,10 +346,23 @@ export function createPokemonStore(database: Database) {
 							return null;
 						}
 
+						const parent =
+							evolution.parentSlug === null
+								? null
+								: evolutionBySlug.get(evolution.parentSlug);
+
+						if (evolution.parentSlug !== null && !parent) {
+							throw new Error(
+								`Missing evolution parent: ${evolution.parentSlug}`,
+							);
+						}
+
 						return {
 							fromPokemonId: mainPokemon.id,
 							toPokemonId: target.id,
 							orderIndex: index,
+							stage: evolution.stage,
+							parentPokemonId: parent?.id ?? null,
 						};
 					})
 					.filter((entry): entry is NonNullable<typeof entry> =>
