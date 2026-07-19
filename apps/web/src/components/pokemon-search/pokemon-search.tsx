@@ -7,7 +7,7 @@ import { cn } from "@pokemon-finder/ui/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { IconMagnifier, IconXmark } from "nucleo-arcade";
+import { IconMagnifier } from "nucleo-arcade";
 import {
 	startTransition,
 	useDeferredValue,
@@ -15,6 +15,7 @@ import {
 	useRef,
 	useState,
 } from "react";
+import ComparePokemonButton from "@/components/compare-pokemon-button";
 import PokemonFormBadge from "@/components/pokemon/pokemon-form-badge";
 import PokemonTypeChip from "@/components/pokemon/pokemon-type-chip";
 import { orpc } from "@/utils/orpc";
@@ -41,17 +42,7 @@ const FEATURED_POKEMON = [
 const actionClassName =
 	"inline-flex items-center justify-center rounded-xl border-[3px] border-black px-4 py-2.5 text-xs font-black uppercase tracking-[0.1em] shadow-[0_4px_0_0_rgb(0_0_0)] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[0_2px_0_0_rgb(0_0_0)] motion-reduce:transition-none";
 
-function SearchResultRow({
-	result,
-	comparisonBase,
-	onCompare,
-}: {
-	result: PokemonSearchResult;
-	comparisonBase: PokemonSearchResult | null;
-	onCompare: (result: PokemonSearchResult) => void;
-}) {
-	const isSelected = comparisonBase?.slug === result.slug;
-
+function SearchResultRow({ result }: { result: PokemonSearchResult }) {
 	return (
 		<li className="grid gap-4 border-black border-b-[3px] p-4 last:border-b-0 sm:grid-cols-[1fr_auto] sm:items-center">
 			<div className="flex min-w-0 items-center gap-4">
@@ -88,19 +79,10 @@ function SearchResultRow({
 				>
 					Voir la fiche
 				</Link>
-				<Button
-					aria-label={
-						comparisonBase
-							? `Comparer ${comparisonBase.name} avec ${result.name}`
-							: `Comparer ${result.name}`
-					}
-					aria-pressed={isSelected}
-					className="flex-1 sm:flex-none"
-					variant={isSelected ? "primary" : "outline"}
-					onPress={() => onCompare(result)}
-				>
-					{isSelected ? "Sélectionné" : "Comparer"}
-				</Button>
+				<ComparePokemonButton
+					targetName={result.name}
+					targetSlug={result.slug}
+				/>
 			</div>
 		</li>
 	);
@@ -109,9 +91,6 @@ function SearchResultRow({
 export default function PokemonSearch({ variant = "hero", className }: Props) {
 	const router = useRouter();
 	const [query, setQuery] = useState("");
-	const [comparisonBase, setComparisonBase] =
-		useState<PokemonSearchResult | null>(null);
-	const [comparisonError, setComparisonError] = useState<string | null>(null);
 	const [isCompactMenuOpen, setIsCompactMenuOpen] = useState(false);
 	const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1);
 	const compactSearchRef = useRef<HTMLDivElement>(null);
@@ -151,11 +130,6 @@ export default function PokemonSearch({ variant = "hero", className }: Props) {
 		return () => document.removeEventListener("pointerdown", handlePointerDown);
 	}, [isCompact]);
 
-	function clearComparisonState() {
-		setComparisonBase(null);
-		setComparisonError(null);
-	}
-
 	function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
 		event.preventDefault();
 		const nextSlug =
@@ -167,7 +141,6 @@ export default function PokemonSearch({ variant = "hero", className }: Props) {
 			return;
 		}
 
-		clearComparisonState();
 		setIsCompactMenuOpen(false);
 		startTransition(() => router.push(`/pokemon/${nextSlug}`));
 	}
@@ -203,34 +176,15 @@ export default function PokemonSearch({ variant = "hero", className }: Props) {
 		}
 	}
 
-	function handleCompareSelection(result: PokemonSearchResult) {
-		setComparisonError(null);
-		if (!comparisonBase) {
-			setComparisonBase(result);
-			return;
-		}
-		if (comparisonBase.slug === result.slug) {
-			setComparisonError("Choisis un second Pokémon différent.");
-			return;
-		}
-		startTransition(() =>
-			router.push(`/compare/${comparisonBase.slug}/${result.slug}`),
-		);
-	}
-
-	const liveMessage = comparisonError
-		? comparisonError
-		: isLoading
-			? "Recherche en cours."
-			: comparisonBase
-				? `Premier choix : ${comparisonBase.name}. Choisis un second Pokémon.`
-				: searchResults.error
-					? "La recherche est momentanément indisponible."
-					: hasSearchQuery && searchResults.data?.length === 0
-						? "Aucun Pokémon trouvé."
-						: hasSearchQuery && searchResults.data
-							? `${searchResults.data.length} résultat(s) trouvé(s).`
-							: "";
+	const liveMessage = isLoading
+		? "Recherche en cours."
+		: searchResults.error
+			? "La recherche est momentanément indisponible."
+			: hasSearchQuery && searchResults.data?.length === 0
+				? "Aucun Pokémon trouvé."
+				: hasSearchQuery && searchResults.data
+					? `${searchResults.data.length} résultat(s) trouvé(s).`
+					: "";
 
 	return (
 		<div
@@ -271,7 +225,6 @@ export default function PokemonSearch({ variant = "hero", className }: Props) {
 						value={query}
 						onChange={(event) => {
 							setQuery(event.target.value);
-							setComparisonError(null);
 							if (isCompact) {
 								setIsCompactMenuOpen(event.target.value.trim().length >= 2);
 							}
@@ -315,32 +268,6 @@ export default function PokemonSearch({ variant = "hero", className }: Props) {
 
 			{isCompact ? null : (
 				<div aria-busy={searchResults.isFetching} className="mt-5">
-					{comparisonBase ? (
-						<div className="mb-4 flex flex-col gap-3 rounded-[1.25rem] border-[3px] border-black bg-secondary p-4 text-secondary-foreground sm:flex-row sm:items-center sm:justify-between">
-							<p className="font-bold text-sm">
-								Premier choix : <strong>{comparisonBase.name}</strong>.
-								Sélectionne maintenant son adversaire.
-							</p>
-							<Button
-								className="shrink-0"
-								variant="outline"
-								onPress={clearComparisonState}
-							>
-								<IconXmark aria-hidden="true" className="size-4" />
-								Annuler
-							</Button>
-						</div>
-					) : null}
-
-					{comparisonError ? (
-						<p
-							className="mb-4 rounded-xl border-[3px] border-black bg-danger px-4 py-3 font-bold text-danger-foreground text-sm"
-							role="alert"
-						>
-							{comparisonError}
-						</p>
-					) : null}
-
 					{!hasSearchQuery ? (
 						<div>
 							<p className="mb-3 font-black text-sm uppercase tracking-[0.1em]">
@@ -348,13 +275,18 @@ export default function PokemonSearch({ variant = "hero", className }: Props) {
 							</p>
 							<div className="flex flex-wrap gap-2">
 								{FEATURED_POKEMON.map((pokemon) => (
-									<Link
-										key={pokemon.slug}
-										className={`${actionClassName} bg-white`}
-										href={`/pokemon/${pokemon.slug}`}
-									>
-										{pokemon.name}
-									</Link>
+									<div className="inline-flex gap-2" key={pokemon.slug}>
+										<Link
+											className={`${actionClassName} bg-white`}
+											href={`/pokemon/${pokemon.slug}`}
+										>
+											{pokemon.name}
+										</Link>
+										<ComparePokemonButton
+											targetName={pokemon.name}
+											targetSlug={pokemon.slug}
+										/>
+									</div>
 								))}
 							</div>
 						</div>
@@ -375,12 +307,7 @@ export default function PokemonSearch({ variant = "hero", className }: Props) {
 					) : searchResults.data && searchResults.data.length > 0 ? (
 						<ul className="overflow-hidden rounded-[1.5rem] border-[3px] border-black bg-white shadow-[0_6px_0_0_rgb(0_0_0)]">
 							{searchResults.data.map((result) => (
-								<SearchResultRow
-									key={result.slug}
-									comparisonBase={comparisonBase}
-									result={result}
-									onCompare={handleCompareSelection}
-								/>
+								<SearchResultRow key={result.slug} result={result} />
 							))}
 						</ul>
 					) : (

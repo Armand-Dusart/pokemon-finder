@@ -1,11 +1,14 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, mock, test } from "bun:test";
 import type { PokemonSearchResult } from "@pokemon-finder/api/pokemon/models";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import {
-	CompactSearchSuggestions,
-	getNextSuggestionIndex,
-} from "./compact-search-suggestions";
+mock.module("next/navigation", () => ({
+	usePathname: () => "/pokemon/pikachu",
+}));
+
+const { CompactSearchSuggestions, getNextSuggestionIndex } = await import(
+	"./compact-search-suggestions"
+);
 
 const results: PokemonSearchResult[] = [
 	{
@@ -25,7 +28,7 @@ const results: PokemonSearchResult[] = [
 ];
 
 describe("CompactSearchSuggestions", () => {
-	test("renders compact linked options without comparison actions", () => {
+	test("renders separate fiche and comparison links for each suggestion", () => {
 		const html = renderToStaticMarkup(
 			<CompactSearchSuggestions
 				activeIndex={0}
@@ -38,8 +41,10 @@ describe("CompactSearchSuggestions", () => {
 		expect(html).toContain('role="listbox"');
 		expect(html.match(/role="option"/g)).toHaveLength(2);
 		expect(html).toContain('href="/pokemon/pikachu"');
+		expect(html).toContain('href="/compare/pikachu"');
+		expect(html).toContain('href="/compare/pikachu/raichu"');
+		expect(html).toContain('aria-label="Comparer Pikachu"');
 		expect(html).toContain('aria-selected="true"');
-		expect(html).not.toContain("Comparer");
 		expect(html).not.toContain("shadow-none");
 	});
 });

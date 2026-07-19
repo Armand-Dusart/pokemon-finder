@@ -1,6 +1,7 @@
 import type { PokemonSearchResult } from "@pokemon-finder/api/pokemon/models";
 import Link from "next/link";
 
+import ComparePokemonButton from "@/components/compare-pokemon-button";
 import PokemonFormBadge from "@/components/pokemon/pokemon-form-badge";
 import PokemonTypeChip from "@/components/pokemon/pokemon-type-chip";
 
@@ -69,41 +70,48 @@ export function CompactSearchSuggestions({
 						className="border-black border-b-[3px] last:border-b-0"
 						key={result.slug}
 					>
-						<Link
-							aria-selected={isActive}
-							className={`flex min-w-0 items-center gap-3 p-3 outline-none transition-colors ${
-								isActive ? "bg-warning/35" : "bg-white hover:bg-warning/20"
-							}`}
-							href={`/pokemon/${result.slug}`}
-							id={`compact-search-option-${index}`}
-							role="option"
-							onClick={onSelect}
-						>
-							<div className="grid size-12 shrink-0 place-items-center rounded-xl border-[3px] border-black bg-warning/20">
-								<img
-									alt=""
-									className="size-10 object-contain"
-									src={result.imageUrl}
-								/>
-							</div>
-							<div className="min-w-0 flex-1">
-								<div className="flex min-w-0 flex-wrap items-center gap-2">
-									<span className="truncate font-black uppercase">
-										{result.name}
-									</span>
-									<PokemonFormBadge formKind={result.formKind} />
+						<div className="flex min-w-0 items-center">
+							<Link
+								aria-selected={isActive}
+								className={`flex min-w-0 flex-1 items-center gap-3 p-3 outline-none transition-colors ${
+									isActive ? "bg-warning/35" : "bg-white hover:bg-warning/20"
+								}`}
+								href={`/pokemon/${result.slug}`}
+								id={`compact-search-option-${index}`}
+								role="option"
+								onClick={onSelect}
+							>
+								<div className="grid size-12 shrink-0 place-items-center rounded-xl border-[3px] border-black bg-warning/20">
+									<img
+										alt=""
+										className="size-10 object-contain"
+										src={result.imageUrl}
+									/>
 								</div>
-								<div className="mt-1 flex flex-wrap gap-1.5">
-									{result.types.map((type) => (
-										<PokemonTypeChip
-											key={`${result.slug}-${type.key}`}
-											className="px-2 py-0 text-[0.65rem]"
-											type={type}
-										/>
-									))}
+								<div className="min-w-0 flex-1">
+									<div className="flex min-w-0 flex-wrap items-center gap-2">
+										<span className="truncate font-black uppercase">
+											{result.name}
+										</span>
+										<PokemonFormBadge formKind={result.formKind} />
+									</div>
+									<div className="mt-1 flex flex-wrap gap-1.5">
+										{result.types.map((type) => (
+											<PokemonTypeChip
+												key={`${result.slug}-${type.key}`}
+												className="px-2 py-0 text-[0.65rem]"
+												type={type}
+											/>
+										))}
+									</div>
 								</div>
-							</div>
-						</Link>
+							</Link>
+							<ComparePokemonButton
+								className="mr-3 size-10"
+								targetName={result.name}
+								targetSlug={result.slug}
+							/>
+						</div>
 					</div>
 				);
 			})}
