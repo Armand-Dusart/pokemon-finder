@@ -139,3 +139,43 @@ export function buildCompareMetadata(
 		},
 	};
 }
+
+export function buildPartialCompareMetadata(
+	pokemon: PokemonSeoIdentity,
+): Metadata {
+	const { slug, name, imageUrl } = pokemon;
+	const normalizedSlug = normalizePokemonSlug(slug);
+	const title = `Comparer ${name} : choisis un adversaire`;
+	const description = `Choisissez un adversaire pour comparer ${name} : statistiques, types, faiblesses et résistances côte à côte.`;
+	const url = `${SITE_URL}/compare/${encodeURIComponent(normalizedSlug)}`;
+	const socialTitle = `${title} | ${SITE_NAME}`;
+
+	return {
+		title,
+		description,
+		robots: {
+			index: false,
+			follow: true,
+		},
+		alternates: {
+			canonical: url,
+		},
+		openGraph: {
+			title: socialTitle,
+			description,
+			url,
+			siteName: SITE_NAME,
+			locale: "fr_FR",
+			type: "website",
+			images: imageUrl
+				? [{ url: imageUrl, alt: `Illustration officielle de ${name}` }]
+				: undefined,
+		},
+		twitter: {
+			card: "summary",
+			title: socialTitle,
+			description,
+			images: imageUrl ? [imageUrl] : undefined,
+		},
+	};
+}

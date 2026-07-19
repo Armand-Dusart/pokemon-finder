@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import {
 	buildCompareMetadata,
+	buildPartialCompareMetadata,
 	buildPokemonMetadata,
 	formatPokemonName,
 	getFallbackPokemonIdentity,
@@ -86,6 +87,25 @@ describe("buildCompareMetadata", () => {
 			{ indexable: false },
 		);
 
+		expect(metadata.robots).toEqual({
+			index: false,
+			follow: true,
+		});
+	});
+});
+
+describe("buildPartialCompareMetadata", () => {
+	test("décrit le choix d’un adversaire sans autoriser l’indexation", () => {
+		const metadata = buildPartialCompareMetadata({
+			slug: "mr-mime",
+			name: "M. Mime",
+		});
+
+		expect(metadata.title).toBe("Comparer M. Mime : choisis un adversaire");
+		expect(metadata.description).toBe(
+			"Choisissez un adversaire pour comparer M. Mime : statistiques, types, faiblesses et résistances côte à côte.",
+		);
+		expect(metadata.alternates?.canonical).toBe(`${SITE_URL}/compare/mr-mime`);
 		expect(metadata.robots).toEqual({
 			index: false,
 			follow: true,

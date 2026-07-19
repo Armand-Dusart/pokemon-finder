@@ -18,7 +18,7 @@ import { orpc } from "@/utils/orpc";
 
 type Props = {
 	slugA: string;
-	slugB: string;
+	slugB?: string;
 };
 
 function ComparisonErrorCard({
@@ -215,15 +215,19 @@ function SinglePokemonPanel({
 }
 
 export default function ComparePageClient({ slugA, slugB }: Props) {
+	const hasRightSlug = Boolean(slugB);
 	const leftQuery = useQuery(
 		orpc.getPokemonBySlug.queryOptions({ input: { slug: slugA } }),
 	);
-	const rightQuery = useQuery(
-		orpc.getPokemonBySlug.queryOptions({ input: { slug: slugB } }),
-	);
+	const rightQuery = useQuery({
+		...orpc.getPokemonBySlug.queryOptions({
+			input: { slug: slugB ?? "" },
+		}),
+		enabled: hasRightSlug,
+	});
 
 	const bothLoadingInitially =
-		(leftQuery.isPending || rightQuery.isPending) &&
+		(leftQuery.isPending || (hasRightSlug && rightQuery.isPending)) &&
 		!leftQuery.data &&
 		!rightQuery.data &&
 		!leftQuery.error &&
@@ -237,7 +241,7 @@ export default function ComparePageClient({ slugA, slugB }: Props) {
 		);
 	}
 
-	if (leftQuery.error && rightQuery.error) {
+	if (hasRightSlug && slugB && leftQuery.error && rightQuery.error) {
 		return <GlobalErrorState slugA={slugA} slugB={slugB} />;
 	}
 
@@ -253,6 +257,17 @@ export default function ComparePageClient({ slugA, slugB }: Props) {
 				<ComparisonHero left={leftPokemon} right={rightPokemon} />
 				<ComparisonStats left={leftPokemon} right={rightPokemon} />
 				<ComparisonMatchups left={leftPokemon} right={rightPokemon} />
+			</main>
+		);
+	}
+
+	if (leftPokemon && !hasRightSlug) {
+		return (
+			<main
+				id="main-content"
+				className="mx-auto flex w-full min-w-0 max-w-7xl flex-1 flex-col gap-6 px-4 py-8 md:px-6 lg:py-10 xl:px-10"
+			>
+				<ComparisonHero left={leftPokemon} />
 			</main>
 		);
 	}

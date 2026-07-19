@@ -1,8 +1,13 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, mock, test } from "bun:test";
 import type { PokemonDetails } from "@pokemon-finder/api/pokemon/models";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import ComparisonHero from "./comparison-hero";
+mock.module("next/navigation", () => ({
+	useRouter: () => ({ push: () => undefined }),
+}));
+
+const { default: ComparisonHero } = await import("./comparison-hero");
 
 const pikachu: PokemonDetails = {
 	identity: {
@@ -52,5 +57,28 @@ describe("ComparisonHero", () => {
 		expect(
 			html.match(/active:shadow-\[0_2px_0_0_rgb\(0_0_0\)\]/g),
 		).toHaveLength(2);
+	});
+
+	test("renders a selectable empty right slot without comparison insights", () => {
+		const html = renderToStaticMarkup(
+			<QueryClientProvider client={new QueryClient()}>
+				<ComparisonHero left={pikachu} />
+			</QueryClientProvider>,
+		);
+
+		expect(html).toContain("Choisir un adversaire");
+		expect(html).toContain('aria-label="Rechercher un adversaire"');
+		expect(html).not.toContain("Écart total");
+		expect(html).not.toContain("Différence la plus marquée");
+	});
+
+	test("renders an accessible close link only for the right Pokémon", () => {
+		const html = renderToStaticMarkup(
+			<ComparisonHero left={pikachu} right={pikachu} />,
+		);
+
+		expect(html).toContain('aria-label="Retirer Pikachu"');
+		expect(html).toContain('href="/compare/pikachu"');
+		expect(html.match(/aria-label="Retirer Pikachu"/g)).toHaveLength(1);
 	});
 });
