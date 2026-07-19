@@ -8,21 +8,21 @@ import { buildCompareMetadata, getFallbackPokemonIdentity } from "@/lib/seo";
 
 type Props = {
 	params: Promise<{
-		slugA: string;
+		slug: string;
 		slugB: string;
 	}>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-	const { slugA, slugB } = await params;
+	const { slug, slugB } = await params;
 	const results = await Promise.allSettled([
-		getPokemonSeoIdentity(slugA),
+		getPokemonSeoIdentity(slug),
 		getPokemonSeoIdentity(slugB),
 	]);
 	const pokemonA =
 		results[0].status === "fulfilled" && results[0].value
 			? results[0].value
-			: getFallbackPokemonIdentity(slugA);
+			: getFallbackPokemonIdentity(slug);
 	const pokemonB =
 		results[1].status === "fulfilled" && results[1].value
 			? results[1].value
@@ -35,13 +35,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ComparePage({ params }: Props) {
-	const { slugA, slugB } = await params;
+	const { slug, slugB } = await params;
 	const results = await Promise.allSettled([
-		getPokemonSeoIdentity(slugA),
+		getPokemonSeoIdentity(slug),
 		getPokemonSeoIdentity(slugB),
 	]);
 	const resolution = resolveFullComparisonRoute({
-		slugA,
+		slugA: slug,
 		slugB,
 		lookupA: results[0],
 		lookupB: results[1],
