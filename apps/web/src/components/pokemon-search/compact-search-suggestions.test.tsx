@@ -1,6 +1,14 @@
 import { describe, expect, mock, test } from "bun:test";
 import type { PokemonSearchResult } from "@pokemon-finder/api/pokemon/models";
+import {
+	Children,
+	isValidElement,
+	type ReactElement,
+	type ReactNode,
+} from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+
+import ComparePokemonButton from "@/components/compare-pokemon-button";
 
 mock.module("next/navigation", () => ({
 	usePathname: () => "/pokemon/pikachu",
@@ -27,6 +35,28 @@ const results: PokemonSearchResult[] = [
 	},
 ];
 
+function findElement<T extends object>(
+	node: ReactNode,
+	predicate: (element: ReactElement) => boolean,
+): ReactElement<T> | null {
+	if (!isValidElement<{ children?: ReactNode }>(node)) {
+		return null;
+	}
+
+	if (predicate(node)) {
+		return node as ReactElement<T>;
+	}
+
+	for (const child of Children.toArray(node.props.children)) {
+		const result = findElement<T>(child, predicate);
+		if (result) {
+			return result;
+		}
+	}
+
+	return null;
+}
+
 describe("CompactSearchSuggestions", () => {
 	test("renders separate fiche and comparison links for each suggestion", () => {
 		const html = renderToStaticMarkup(
@@ -46,6 +76,26 @@ describe("CompactSearchSuggestions", () => {
 		expect(html).toContain('aria-label="Comparer Pikachu"');
 		expect(html).toContain('aria-selected="true"');
 		expect(html).not.toContain("shadow-none");
+	});
+
+	test("closes the menu when a comparison link is followed", () => {
+		let selectionCount = 0;
+		const suggestions = CompactSearchSuggestions({
+			activeIndex: 0,
+			isLoading: false,
+			results,
+			onSelect: () => {
+				selectionCount += 1;
+			},
+		});
+		const comparisonButton = findElement<{ onNavigate?: () => void }>(
+			suggestions,
+			(element) => element.type === ComparePokemonButton,
+		);
+
+		expect(comparisonButton).not.toBeNull();
+		comparisonButton?.props.onNavigate?.();
+		expect(selectionCount).toBe(1);
 	});
 });
 

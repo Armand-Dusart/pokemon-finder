@@ -10,6 +10,7 @@ type Props = {
 	targetSlug: string;
 	targetName: string;
 	className?: string;
+	onNavigate?: () => void;
 };
 
 function decodePathSegment(segment: string) {
@@ -40,6 +41,7 @@ export default function ComparePokemonButton({
 	targetSlug,
 	targetName,
 	className,
+	onNavigate,
 }: Props) {
 	const pathname = usePathname();
 	const label = `Comparer ${targetName}`;
@@ -53,6 +55,7 @@ export default function ComparePokemonButton({
 					className,
 				)}
 				href={getComparisonHref(pathname, targetSlug)}
+				onClick={onNavigate}
 			>
 				<IconSword aria-hidden="true" className="size-5" />
 			</Link>

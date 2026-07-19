@@ -108,6 +108,7 @@ export function CompactSearchSuggestions({
 							</Link>
 							<ComparePokemonButton
 								className="mr-3 size-10"
+								onNavigate={onSelect}
 								targetName={result.name}
 								targetSlug={result.slug}
 							/>
