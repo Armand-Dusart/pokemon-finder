@@ -26,4 +26,15 @@ describe("LeaderboardList", () => {
 		expect(html.match(/data-podium-rank=/g)).toHaveLength(3);
 		expect(html.match(/data-honorable-rank=/g)).toHaveLength(2);
 	});
+
+	test("exposes separate fiche and comparison links for every entry", () => {
+		const html = renderToStaticMarkup(<LeaderboardList entries={entries} />);
+
+		for (const entry of entries) {
+			expect(html).toContain(`href="/pokemon/${entry.slug}"`);
+			expect(html).toContain(`aria-label="Comparer ${entry.name}"`);
+		}
+
+		expect(html).not.toMatch(/<a\b(?:(?!<\/a>)[\s\S])*<a\b/);
+	});
 });

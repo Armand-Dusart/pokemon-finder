@@ -53,4 +53,36 @@ describe("PokemonEvolutions", () => {
 		expect(html).toContain('aria-current="page"');
 		expect(html).toContain('data-slot="evolution-rail"');
 	});
+
+	test("exposes comparison links for alternatives but not the current evolution", () => {
+		const html = renderToStaticMarkup(
+			<PokemonEvolutions
+				currentSlug="gardevoir"
+				evolutions={[
+					{
+						slug: "ralts",
+						name: "Tarsal",
+						imageUrl: "https://example.com/ralts.png",
+						types: [psychicType],
+						stage: 1,
+						parentSlug: null,
+					},
+					{
+						slug: "gardevoir",
+						name: "Gardevoir",
+						imageUrl: "https://example.com/gardevoir.png",
+						types: [psychicType],
+						stage: 3,
+						parentSlug: "ralts",
+					},
+				]}
+			/>,
+		);
+
+		expect(html).toContain('href="/pokemon/ralts"');
+		expect(html).toContain('aria-label="Comparer Tarsal"');
+		expect(html).toContain('href="/pokemon/gardevoir"');
+		expect(html).not.toContain('aria-label="Comparer Gardevoir"');
+		expect(html).not.toMatch(/<a\b(?:(?!<\/a>)[\s\S])*<a\b/);
+	});
 });

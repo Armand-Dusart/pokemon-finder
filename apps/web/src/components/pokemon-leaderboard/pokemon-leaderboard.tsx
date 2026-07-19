@@ -4,6 +4,7 @@ import type { PokemonLeaderboardEntry } from "@pokemon-finder/api/pokemon/models
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
+import ComparePokemonButton from "@/components/compare-pokemon-button";
 import PokemonFormBadge from "@/components/pokemon/pokemon-form-badge";
 import PokemonTypeChip from "@/components/pokemon/pokemon-type-chip";
 import { orpc } from "@/utils/orpc";
@@ -82,7 +83,7 @@ function PokemonEntryDetails({ entry }: { entry: PokemonLeaderboardEntry }) {
 					/>
 				))}
 			</div>
-			<p className="mt-auto pt-4 font-black text-muted-foreground text-sm">
+			<p className="mt-auto pt-4 pr-14 font-black text-muted-foreground text-sm">
 				{entry.viewCount} ouverture(s)
 			</p>
 		</>
@@ -99,7 +100,7 @@ function PodiumItem({
 	const style = podiumStyles[rank];
 
 	return (
-		<li className={style.item} data-podium-rank={rank}>
+		<li className={`${style.item} relative`} data-podium-rank={rank}>
 			<Link
 				className={`${interactiveCardClassName} ${style.card}`}
 				href={`/pokemon/${entry.slug}`}
@@ -123,6 +124,11 @@ function PodiumItem({
 				</div>
 				<PokemonEntryDetails entry={entry} />
 			</Link>
+			<ComparePokemonButton
+				className="absolute right-4 bottom-4 z-10"
+				targetName={entry.name}
+				targetSlug={entry.slug}
+			/>
 		</li>
 	);
 }
@@ -135,7 +141,7 @@ function HonorableMentionItem({
 	rank: number;
 }) {
 	return (
-		<li data-honorable-rank={rank}>
+		<li className="relative" data-honorable-rank={rank}>
 			<Link
 				className={`${interactiveCardClassName} min-h-48 bg-card sm:min-h-44`}
 				href={`/pokemon/${entry.slug}`}
@@ -152,6 +158,11 @@ function HonorableMentionItem({
 				</div>
 				<PokemonEntryDetails entry={entry} />
 			</Link>
+			<ComparePokemonButton
+				className="absolute right-4 bottom-4 z-10"
+				targetName={entry.name}
+				targetSlug={entry.slug}
+			/>
 		</li>
 	);
 }

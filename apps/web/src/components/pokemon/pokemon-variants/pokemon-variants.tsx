@@ -1,6 +1,8 @@
 import { Card } from "@heroui/react";
 import Link from "next/link";
 
+import ComparePokemonButton from "@/components/compare-pokemon-button";
+
 import PokemonFormBadge from "../pokemon-form-badge";
 import PokemonTypeChip from "../pokemon-type-chip";
 import type { PokemonVariant } from "../types";
@@ -96,12 +98,19 @@ export default function PokemonVariants({ currentSlug, variants }: Props) {
 										<VariantContent isCurrent variant={variant} />
 									</div>
 								) : (
-									<Link
-										className={className}
-										href={`/pokemon/${variant.slug}`}
-									>
-										<VariantContent isCurrent={false} variant={variant} />
-									</Link>
+									<div className="relative">
+										<Link
+											className={className}
+											href={`/pokemon/${variant.slug}`}
+										>
+											<VariantContent isCurrent={false} variant={variant} />
+										</Link>
+										<ComparePokemonButton
+											className="absolute top-4 right-4 z-10"
+											targetName={variant.name}
+											targetSlug={variant.slug}
+										/>
+									</div>
 								)}
 							</li>
 						);
