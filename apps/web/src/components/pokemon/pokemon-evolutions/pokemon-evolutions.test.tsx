@@ -88,6 +88,10 @@ describe("PokemonEvolutions", () => {
 		expect(html).toContain('href="/pokemon/ralts"');
 		expect(html).toContain('href="/compare/gardevoir/ralts"');
 		expect(html).toContain('aria-label="Comparer Tarsal"');
+		const raltsBranch = html.match(
+			/data-evolution-branch="ralts">([\s\S]*?)<\/li>/,
+		)?.[1];
+		expect(raltsBranch).toContain("motion-reduce:transition-none");
 		expect(html).toContain('href="/pokemon/gardevoir"');
 		expect(html).not.toContain('aria-label="Comparer Gardevoir"');
 		expect(html).not.toMatch(/<a\b(?:(?!<\/a>)[\s\S])*<a\b/);

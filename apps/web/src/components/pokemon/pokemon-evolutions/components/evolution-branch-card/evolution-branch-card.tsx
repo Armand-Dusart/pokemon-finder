@@ -73,7 +73,7 @@ export default function EvolutionBranchCard({
 	return (
 		<div className="group relative h-full transition-transform focus-within:-translate-y-0.5 hover:-translate-y-0.5 motion-reduce:transition-none">
 			<Link
-				className={`${cardClassName} pr-16 transition-colors focus-visible:outline-3 focus-visible:outline-offset-3 group-hover:bg-warning/20`}
+				className={`${cardClassName} pr-16 transition-colors focus-visible:outline-3 focus-visible:outline-offset-3 group-hover:bg-warning/20 motion-reduce:transition-none`}
 				href={`/pokemon/${evolution.slug}`}
 			>
 				{content}
